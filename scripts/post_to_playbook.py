@@ -81,10 +81,10 @@ def _detect_content_type(text: str) -> str:
     t = text.lower()
     if any(k in t for k in _GIVEAWAY_KW):   # before commerce — giveaways contain "$"
         return "giveaway"
+    if any(k in t for k in _ANNOUNCE_KW):   # before commerce — launch posts often mention pricing/cost
+        return "announcement"
     if any(k in t for k in _COMMERCE_KW):
         return "commerce"
-    if any(k in t for k in _ANNOUNCE_KW):
-        return "announcement"
     if text.rstrip().endswith("?") or re.search(r"\b(why|how|what|when|who|which)\b", t):
         return "question"
     if any(k in t for k in _WORKFLOW_KW):

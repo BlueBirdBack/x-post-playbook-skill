@@ -6,7 +6,7 @@ Output: JSON with full tweet payload for each URL
 
 Fetch strategy (tried in order):
   1. x-tweet-fetcher Python library  (fast, if installed)
-  2. scripts/fetch_tweet.sh via subprocess  (uses agent-browser, no login needed)
+  2. scripts/fetch_tweet.sh via subprocess  (uses public X syndication endpoints)
 """
 
 from __future__ import annotations
@@ -39,8 +39,8 @@ def _fetch_via_python_lib(url: str) -> dict[str, Any] | None:
         return None
 
 
-def _fetch_via_agent_browser(url: str) -> dict[str, Any] | None:
-    """Fallback: call scripts/fetch_tweet.sh which uses agent-browser."""
+def _fetch_via_public_endpoints(url: str) -> dict[str, Any] | None:
+    """Fallback: call scripts/fetch_tweet.sh which uses public X endpoints."""
     script = _SKILL_DIR / "scripts" / "fetch_tweet.sh"
     if not script.exists():
         return None
@@ -68,7 +68,7 @@ def _fetch(url: str) -> dict[str, Any]:
     data = _fetch_via_python_lib(url)
     if data is not None:
         return data
-    data = _fetch_via_agent_browser(url)
+    data = _fetch_via_public_endpoints(url)
     if data is not None:
         return data
     return {"error": "all fetch backends failed", "tweet": {}}
@@ -82,9 +82,9 @@ def main() -> int:
     )
     parser.add_argument("--recent-json", required=True, help="Path to recent posts JSON")
     parser.add_argument("--output",      required=True, help="Path to output full dataset JSON")
-    parser.add_argument("--sleep-ms",    type=int, default=1500,
-                        help="Delay between fetches in ms (default 1500; agent-browser needs ~6s per tweet, "
-                             "so set to 0 only when using the Python lib backend)")
+    parser.add_argument("--sleep-ms",    type=int, default=500,
+                        help="Delay between fetches in ms (default 500 for public endpoint fetches; "
+                             "set to 0 only when you are comfortable with burst requests)")
     args = parser.parse_args()
 
     src = Path(args.recent_json).expanduser().resolve()
