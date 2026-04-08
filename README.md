@@ -79,8 +79,9 @@ Or clone manually:
 ```bash
 git clone https://github.com/BlueBirdBack/x-post-playbook-skill \
   ~/.openclaw/workspace/skills/x-post-playbook
-npm install -g agent-browser && agent-browser install --with-deps
 ```
+
+No browser automation or Node install is required for the built-in fetcher. It uses X's public syndication/oEmbed endpoints plus direct media URLs from `pbs.twimg.com`. `x-tweet-fetcher` remains an optional fallback.
 
 ## Attribution & thanks
 
@@ -90,7 +91,7 @@ npm install -g agent-browser && agent-browser install --with-deps
   - https://x.com/YuLin807/status/2025043042840051931
   - https://x.com/YuLin807/status/2025244702992466402
 - Fetch dependencies:
-  - **agent-browser** by Vercel Labs (primary): https://github.com/vercel-labs/agent-browser
-  - **x-tweet-fetcher** by ythx-101 (fallback): https://github.com/ythx-101/x-tweet-fetcher
+  - **X public syndication + oEmbed endpoints** (primary): `cdn.syndication.twimg.com` + `publish.twitter.com` + `pbs.twimg.com`
+  - **x-tweet-fetcher** by ythx-101 (optional fallback): https://github.com/ythx-101/x-tweet-fetcher
 - Reference analysis artifacts in `references/`
 - Huge thanks to QingYue for sharing workflows openly.

@@ -19,15 +19,18 @@ description: "Turn X/Twitter content into reusable execution playbooks. Supports
 
 ### 1) Fetch post
 
-**Primary — agent-browser** (no X account required):
+**Primary — public X syndication endpoints** (no X account, browser automation, or Node dependency required):
 
 ```bash
 bash scripts/fetch_tweet.sh "https://x.com/user/status/123" /tmp/post.json
 ```
 
-Requirements: `npm install -g agent-browser && agent-browser install --with-deps`
+Under the hood this uses:
+- `https://cdn.syndication.twimg.com/tweet-result?id=...&token=x`
+- `https://publish.twitter.com/oembed?url=...`
+- direct media URLs from `pbs.twimg.com`
 
-**Fallback — x-tweet-fetcher** (if agent-browser unavailable):
+**Fallback — x-tweet-fetcher** (if the public endpoints fail for a specific post):
 
 ```bash
 python3 /root/.openclaw/workspace/skills/x-tweet-fetcher/scripts/fetch_tweet.py \
@@ -80,7 +83,7 @@ python3 scripts/build_profile_dataset.py \
   --output /tmp/recent-full.json
 ```
 
-Uses agent-browser automatically if x-tweet-fetcher is unavailable.
+Uses x-tweet-fetcher first when available, then falls back to the built-in public-endpoint fetcher.
 
 ### 3) Mine recurring patterns
 
@@ -174,8 +177,8 @@ Section order:
   - https://x.com/YuLin807/status/2025043042840051931
   - https://x.com/YuLin807/status/2025244702992466402
 - Fetch dependencies:
-  - **agent-browser** by Vercel Labs (primary): https://github.com/vercel-labs/agent-browser
-  - **x-tweet-fetcher** by ythx-101 (fallback): https://github.com/ythx-101/x-tweet-fetcher
-- This skill adds original summarization/mining scripts and does not vendor-copy either fetch dependency.
+  - **X public syndication + oEmbed endpoints** (primary): `cdn.syndication.twimg.com` + `publish.twitter.com` + `pbs.twimg.com`
+  - **x-tweet-fetcher** by ythx-101 (optional fallback): https://github.com/ythx-101/x-tweet-fetcher
+- This skill adds original summarization/mining scripts and does not vendor-copy the optional fallback dependency.
 - Implementation/packaging by **C3 (OpenClaw)** assisting **B3 (BlueBirdBack)**.
 - Big thanks to QingYue for sharing workflows openly.
